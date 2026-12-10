@@ -37,6 +37,22 @@ export class LoginPage {
     await this.loginRegisterLink.click();
   }
 
+  // fill() puts the typed value in the step name, which Allure and the HTML
+  // report publish. evaluate() does not report its arguments.
+  private async fillSecret(label: string, field: Locator, value: string) {
+    await step(`Fill "${label}"`, async () => {
+      await expect(field).toBeEditable();
+      await field.evaluate((input: HTMLInputElement, text) => {
+        // Native setter + events, so the page's scripts see the change
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        input.focus();
+        setter.call(input, text);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }, value);
+    });
+  }
+
   /**
    * Full sign-in flow shared by every auth-setup file. The username is the
    * same for normal and admin; the password decides which role you land as.
@@ -48,7 +64,7 @@ export class LoginPage {
     landingUrl: string | RegExp,
     fingerprintUser: string,
   ) {
-    await step(`Sign in as ${username}`, async () => {
+    await step("Sign in", async () => {
       await this.page.goto(baseUrl);
       await this.openLoginRegister();
       await this.login(username, password);
@@ -58,8 +74,8 @@ export class LoginPage {
   }
 
   async login(account: string, password: string) {
-    await this.accountInput.fill(account);
-    await this.passwordInput.fill(password);
+    await this.fillSecret("Account", this.accountInput, account);
+    await this.fillSecret("Password", this.passwordInput, password);
     await this.loginButton.click();
   }
 
