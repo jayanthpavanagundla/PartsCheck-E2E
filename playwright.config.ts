@@ -28,6 +28,10 @@ if (missing.length) {
   );
 }
 
+// Desktop Chrome defaults to 1280x720. At that height the fixed order panel on
+// Check Price runs past the fixed footer, which then covers #purchaseBtn.
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } };
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  *
@@ -57,8 +61,8 @@ export default defineConfig({
 
   use: {
     baseURL: process.env.BASE_URL,
-    trace: 'on',
-    video: 'on',
+    trace: 'off',
+    video: 'off',
     screenshot: 'only-on-failure',
     // Headless by default; pass `--headed` on the CLI to see the browser.
     headless: true,
@@ -90,57 +94,57 @@ export default defineConfig({
     // --- Role projects: routed by filename suffix ----------------------------
     {
       name: 'partscheck-repairer-admin',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/repairerAdmin.json' },
+      use: { ...desktop,storageState: '.auth/repairerAdmin.json' },
       testMatch: /.*\.repairerAdmin\.spec\.ts/,
       dependencies: ['repairerAdmin-setup'],
     },
     {
       name: 'partscheck-supplier',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/supplier.json' },
+      use: { ...desktop,storageState: '.auth/supplier.json' },
       testMatch: /.*\.supplier\.spec\.ts/,
       testIgnore: /.*submitQuote\.supplier\.spec\.ts|.*creditRequest\.supplier\.spec\.ts/,
       dependencies: ['supplier-setup'],
     },
     {
       name: 'partscheck-supplier-submitquote',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/supplier.json' },
+      use: { ...desktop,storageState: '.auth/supplier.json' },
       testMatch: /.*submitQuote\.supplier\.spec\.ts/,
       dependencies: ['supplier-setup', 'partscheck-repairer'],
     },
     {
       name: 'partscheck-supplier-creditrequest',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/supplier.json' },
+      use: { ...desktop,storageState: '.auth/supplier.json' },
       testMatch: /.*creditRequest\.supplier\.spec\.ts/,
       dependencies: ['supplier-setup', 'partscheck-repairer-partsorder'],
     },
     {
       name: 'partscheck-supplier-admin',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/supplierAdmin.json' },
+      use: { ...desktop,storageState: '.auth/supplierAdmin.json' },
       testMatch: /.*\.supplierAdmin\.spec\.ts/,
       dependencies: ['supplierAdmin-setup'],
     },
     {
       name: 'partscheck-repairer',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/repairer.json' },
+      use: { ...desktop,storageState: '.auth/repairer.json' },
       testMatch: /.*\.spec\.ts/,
       testIgnore: /.*\.(repairerAdmin|supplier|supplierAdmin)\.spec\.ts|.*checkPrice\.spec\.ts|.*partsOrder\.spec\.ts|.*creditManagement\.spec\.ts/,
       dependencies: ['repairer-setup'],
     },
     {
       name: 'partscheck-repairer-checkprice',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/repairer.json' },
+      use: { ...desktop,storageState: '.auth/repairer.json' },
       testMatch: /.*checkPrice\.spec\.ts/,
       dependencies: ['repairer-setup', 'partscheck-supplier-submitquote'],
     },
     {
       name: 'partscheck-repairer-partsorder',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/repairer.json' },
+      use: { ...desktop,storageState: '.auth/repairer.json' },
       testMatch: /.*partsOrder\.spec\.ts/,
       dependencies: ['repairer-setup', 'partscheck-repairer-checkprice'],
     },
     {
       name: 'partscheck-repairer-creditmanagement',
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/repairer.json' },
+      use: { ...desktop,storageState: '.auth/repairer.json' },
       testMatch: /.*creditManagement\.spec\.ts/,
       dependencies: ['repairer-setup', 'partscheck-supplier-creditrequest'],
     },
